@@ -1,7 +1,10 @@
+
 import runpy
-import pytest
 from pathlib import Path
-from main import Category, Product
+
+import pytest
+
+from models import Category, Product
 
 
 @pytest.fixture(autouse=True)
@@ -80,3 +83,14 @@ def test_main_script_runs(capsys):
     output = capsys.readouterr().out
 
     assert output.endswith("2\n4\n")
+
+
+def test_counters_accessible_through_category_instance(products):
+    category = Category(
+        "Электроника",
+        "Электронные устройства",
+        products
+    )
+
+    assert category.category_count == 1
+    assert category.product_count == 2
