@@ -50,7 +50,10 @@ def test_category_init(products):
 
     assert category.name == "Электроника"
     assert category.description == "Электронные устройства"
-    assert category.products == products
+    assert category.products == (
+        "Телефон, 50000.0 руб. Остаток: 10 шт.\n"
+        "Ноутбук, 80000.0 руб. Остаток: 5 шт.\n"
+    )
 
 
 def test_category_count(products):
@@ -70,9 +73,69 @@ def test_product_count(products):
 def test_empty_category():
     category = Category("Пустая", "Без товаров", [])
 
-    assert category.products == []
+    assert category.products == ""
     assert Category.category_count == 1
     assert Category.product_count == 0
+
+
+def test_add_product(products):
+    category = Category(
+        "Электроника",
+        "Электронные устройства",
+        products
+    )
+
+    new_product = Product(
+        "Планшет",
+        "Планшет для работы",
+        40000.0,
+        3
+    )
+
+    result = category.add_product(new_product)
+
+    assert result is None
+    assert category.products.endswith(
+        "Планшет, 40000.0 руб. Остаток: 3 шт.\n"
+    )
+    assert Category.product_count == 3
+
+
+def test_new_product():
+    product_data = {
+        "name": "Телефон",
+        "description": "Смартфон",
+        "price": 50000.0,
+        "quantity": 10
+    }
+
+    product = Product.new_product(product_data)
+
+    assert isinstance(product, Product)
+    assert product.name == "Телефон"
+    assert product.description == "Смартфон"
+    assert product.price == 50000.0
+    assert product.quantity == 10
+
+
+def test_price_setter_positive(product):
+    product.price = 800
+
+    assert product.price == 800
+
+
+@pytest.mark.parametrize("new_price", [0, -100])
+def test_price_setter_invalid(product, new_price, capsys):
+    old_price = product.price
+
+    product.price = new_price
+
+    captured = capsys.readouterr()
+
+    assert product.price == old_price
+    assert captured.out.strip() == (
+        "Цена не должна быть нулевая или отрицательная"
+    )
 
 
 def test_main_script_runs(capsys):
@@ -82,7 +145,8 @@ def test_main_script_runs(capsys):
 
     output = capsys.readouterr().out
 
-    assert output.endswith("2\n4\n")
+    assert "Цена не должна быть нулевая или отрицательная" in output
+    assert output.endswith("800\n")
 
 
 def test_counters_accessible_through_category_instance(products):
